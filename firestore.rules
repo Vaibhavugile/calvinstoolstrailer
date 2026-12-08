@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public website visitors may submit quote requests, but cannot read leads.
+    // The Calvin's Tools team reviews new documents in Firebase Console.
+    match /rentalEnquiries/{enquiryId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'customer', 'trailer', 'rental', 'status', 'source', 'createdAt'
+        ])
+        && request.resource.data.customer.name is string
+        && request.resource.data.customer.name.size() >= 2
+        && request.resource.data.customer.name.size() <= 120
+        && request.resource.data.customer.mobile is string
+        && request.resource.data.customer.mobile.size() >= 7
+        && request.resource.data.customer.mobile.size() <= 30
+        && request.resource.data.customer.email is string
+        && request.resource.data.customer.email.size() <= 254
+        && request.resource.data.status == 'new'
+        && request.resource.data.source == 'website-rental-quote';
+      allow read, update, delete: if false;
+    }
+  }
+}
